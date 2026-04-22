@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard | Expense Tracker{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="dashboard-grid">
+    <!-- Summary Cards -->
+    <div class="summary-cards">
+        <div class="card glass-panel summary-card income-card">
+            <div class="card-icon"><i class="fa-solid fa-arrow-trend-up"></i></div>
+            <div class="card-content">
+                <h3>Total Income</h3>
+                <p class="amount text-income">$<span class="counter" data-target="{{ total_income }}">{{ total_income }}</span></p>
+            </div>
+        </div>
+        <div class="card glass-panel summary-card expense-card">
+            <div class="card-icon"><i class="fa-solid fa-arrow-trend-down"></i></div>
+            <div class="card-content">
+                <h3>Total Expense</h3>
+                <p class="amount text-expense">$<span class="counter" data-target="{{ total_expense }}">{{ total_expense }}</span></p>
+            </div>
+        </div>
+        <div class="card glass-panel summary-card balance-card">
+            <div class="card-icon"><i class="fa-solid fa-scale-balanced"></i></div>
+            <div class="card-content">
+                <h3>Net Balance</h3>
+                <p class="amount {% if net_balance >= 0 %}text-income{% else %}text-expense{% endif %}">
+                    $<span class="counter" data-target="{{ net_balance }}">{{ net_balance }}</span>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts area -->
+    <div class="charts-area">
+        <div class="card glass-panel chart-card">
+            <h3>Income vs Expense (This Year)</h3>
+            <div class="chart-container">
+                <canvas id="monthlyChart"></canvas>
+            </div>
+        </div>
+        <div class="card glass-panel chart-card">
+            <h3>Expenses by Category</h3>
+            <div class="chart-container">
+                <canvas id="categoryChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Transactions -->
+    <div class="recent-transactions card glass-panel">
+        <div class="card-header">
+            <h3>Recent Transactions</h3>
+            <a href="{% url 'transaction_list' %}" class="btn btn-sm">View All</a>
+        </div>
+        {% if recent_transactions %}
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Title</th>
+                            <th>Category</th>
+                            <th>Date</th>
+                            <th>Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for tx in recent_transactions %}
+                        <tr>
+                            <td>{{ tx.title }}</td>
+                            <td>
+                                <span class="badge" style="background-color: {{ tx.category.color }}33; color: {{ tx.category.color }}; border: 1px solid {{ tx.category.color }}">
+                                    {{ tx.category.name }}
+                                </span>
+                            </td>
+                            <td>{{ tx.date|date:"M d, Y" }}</td>
+                            <td class="{% if tx.type == 'INCOME' %}text-income{% else %}text-expense{% endif %}">
+                                {% if tx.type == 'INCOME' %}+{% else %}-{% endif %}${{ tx.amount }}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <img src="https://cdni.iconscout.com/illustration/premium/thumb/folder-is-empty-4064360-3363921.png" alt="No data" class="empty-img">
+                <p>No transactions found. Start tracking today!</p>
+                <a href="{% url 'transaction_create' %}" class="btn btn-primary">Add Transaction</a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+{{ chart_data|json_script:"chartDataScript" }}
+{% endblock %}

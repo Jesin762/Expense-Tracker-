@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+
+{% block title %}Confirm Delete | Expense Tracker{% endblock %}
+{% block page_title %}Delete Transaction{% endblock %}
+
+{% block content %}
+<div class="card glass-panel delete-card text-center">
+    <div class="delete-icon"><i class="fa-solid fa-triangle-exclamation text-danger"></i></div>
+    <h2>Are you sure?</h2>
+    <p>Do you really want to delete the transaction <strong>"{{ transaction.title }}"</strong>?</p>
+    <p class="text-muted">This process cannot be undone.</p>
+    
+    <div class="transaction-summary mt-3 mb-4">
+        <span class="badge" style="background-color: {{ transaction.category.color }}33; color: {{ transaction.category.color }}; border: 1px solid {{ transaction.category.color }}">
+            {{ transaction.category.name }}
+        </span>
+        <span class="ml-2 {% if transaction.type == 'INCOME' %}text-income{% else %}text-expense{% endif %} font-weight-bold">
+            {% if transaction.type == 'INCOME' %}+{% else %}-{% endif %}${{ transaction.amount }}
+        </span>
+    </div>
+
+    <form method="post" class="mt-4">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger"><i class="fa-solid fa-trash"></i> Yes, Delete it</button>
+        <a href="{% url 'transaction_list' %}" class="btn btn-outline">Cancel</a>
+    </form>
+</div>
+{% endblock %}
